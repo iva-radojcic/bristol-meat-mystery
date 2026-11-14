@@ -1,0 +1,6 @@
+sequence_id,strand,frame,length_aa,percent_of_sequence,start_codon,stop_codon,next_longest_length_aa,next_longest_percent
+outlet_02_seq077_group1,forward,0,1183,99.9,TTG,TAA,156,13.2
+outlet_08_seq092_group2,forward,0,1204,99.9,GTG,TAA,89,7.4
+outlet_05_seq074_group3,forward,0,1162,99.9,TTG,TGA,401,34.5
+outlet_05_seq033_group4,forward,0,1168,99.9,GTG,TGA,712,60.9
+outlet_07_seq025_group5,forward,0,1187,99.9,TTG,TGA,397,33.4
