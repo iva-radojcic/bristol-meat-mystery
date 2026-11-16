@@ -2,6 +2,12 @@
 library(ape)
 library(ggplot2)
 library(cluster)
+library(RColorBrewer)
+library(patchwork)
+
+# colour palettes
+group_colours <- brewer.pal(5, "Dark2")
+outlet_colours <- brewer.pal(8, "Set2")
 
 # read in aligned sequences 
 aligned_sequences <- read.dna("data/all_sequences_aligned.fasta", format = "fasta")
@@ -52,7 +58,8 @@ p1 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = outlet)) +
     title = "PCoA: Axes 1 and 2",
     colour = "Outlet"
   ) +
-  theme_classic()
+  theme_classic() +
+  scale_colour_manual(values = outlet_colours)
 
 # plot PCoA3 against PCoA4, coloured by outlet
 p2 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = outlet)) +
@@ -63,10 +70,11 @@ p2 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = outlet)) +
     title = "PCoA: Axes 3 and 4",
     colour = "Outlet"
   ) +
-  theme_classic()
+  theme_classic() +
+  scale_colour_manual(values = outlet_colours)
 
-p1
-p2
+# combine outlet plots into one figure
+p1 + p2 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
 
 # extract all 10 PCoA axes for clustering
 pcoa_coords <- pcoa_df[, paste0("PCoA", 1:10)]
@@ -124,7 +132,8 @@ p3 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
     title = "PCoA: Axes 1 and 2",
     colour = "Group"
   ) +
-  theme_classic()
+  theme_classic() +
+  scale_colour_manual(values = group_colours)
 
 # plot PCoA3 against PCoA4, coloured by cluster
 p4 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = Clusters)) +
@@ -135,13 +144,13 @@ p4 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = Clusters)) +
     title = "PCoA: Axes 3 and 4",
     colour = "Group"
   ) +
-  theme_classic()
+  theme_classic() +
+  scale_colour_manual(values = group_colours)
 
-p3
-p4
+# combine group plots into one figure
+p3 + p4 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
 
 # selecting representative sequences from each group
-
 # turn JC69 distances into matrix
 jc_matrix <- as.matrix(jc_dist)
 
@@ -166,7 +175,6 @@ representatives$max_length_in_group <- tapply(sequence_length[pcoa_df$sequence_i
 representatives
 
 # save representative sequences for step 4 (python)
-
 # extract the aligned DNA of each representative sequence from the full alignment 
 representative_sequences <- aligned_sequences[representatives$sequence_id, ]
 
