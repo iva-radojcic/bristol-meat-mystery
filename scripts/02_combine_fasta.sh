@@ -3,3 +3,8 @@
 
 cat data/labelled/*.fasta > data/all_sequences.fasta 
  
+# check combined file contains all 100 sequences
+grep ">" data/all_sequences.fasta | wc -l
+
+# check outlet names were added
+grep ">" data/all_sequences.fasta | head
