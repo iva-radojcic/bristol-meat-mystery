@@ -32,6 +32,9 @@ cor(jc_dist, jc_dist_pairwise)
 
 # both versions are almost the same (correlation 0.999), so I'm using jc_dist (gaps removed) for the rest of the analysis
 
+# see range of JC69 distances between sequences
+range(jc_dist)
+
 # perform PCoA, keeping the first ten axes
 pcoa_result <- cmdscale(jc_dist, k = 10, eig = TRUE)
 
@@ -185,3 +188,6 @@ rownames(representative_sequences) <- paste0(representatives$sequence_id, "_grou
 # NOTE: sequences still have gaps -> need to remove in python 
 dir.create("results", showWarnings = FALSE)
 write.FASTA(representative_sequences, file = "results/representative_sequences.fasta")
+
+# save outlet by group table 
+write.csv(as.data.frame.matrix(outlet_cluster_table), "results/outlet_group_table.csv")
