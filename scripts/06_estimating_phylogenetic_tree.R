@@ -54,6 +54,9 @@ OG <- which(fitWAG$tree$tip.label == "Escherichia_coli_Q0TA78.1")
 # root the maximum-likelihood tree using the outgroup
 rooted_WAGtree <- root_node(fitWAG$tree, OG)
 
+# set seed for bootstrap 
+set.seed(2311)
+
 # get bootstrap replicates
 bs <- bootstrap.pml(fitWAG, bs=100, multicore = T, optNni=TRUE, control = pml.control(trace = 0))
 
@@ -80,7 +83,7 @@ tip_colours[is.na(tip_colours)] <- "black"
 
 # plot tree and support values
 plot(rooted_WAGtree, cex = 0.6, no.margin = TRUE, tip.color = tip_colours)
-nodelabels(text = support, col = "darkred", cex = 0.6, frame = "none", adj = c(1.2, -0.4))
+nodelabels(text = support, col = "darkred", cex = 0.6, frame = "none", adj = c(1.1, -0.6))
 
 # add scale bar
 add.scale.bar()
