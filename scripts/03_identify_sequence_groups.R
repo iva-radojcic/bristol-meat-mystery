@@ -76,8 +76,13 @@ p2 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = outlet)) +
   theme_classic() +
   scale_colour_manual(values = outlet_colours)
 
-# combine outlet plots into one figure
-p1 + p2 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
+# make the figures folder
+dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
+
+# combine outlet plots into one figure and save (fig 1)
+fig_outlet <- p1 + p2 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
+fig_outlet
+ggsave("results/figures/pcoa_by_outlet.png", fig_outlet, width = 10, height = 4.5, dpi = 300)
 
 # extract all 10 PCoA axes for clustering
 pcoa_coords <- pcoa_df[, paste0("PCoA", 1:10)]
@@ -126,6 +131,9 @@ sum(sil_optimal[, "sil_width"] < 0)
 outlet_cluster_table <- addmargins(table(pcoa_df$outlet, pcoa_df$Clusters))
 outlet_cluster_table
 
+# save the table as a CSV (table 1)
+write.csv(as.data.frame.matrix(outlet_cluster_table), "results/outlet_group_table.csv")
+
 # plot PCoA1 against PCoA2, coloured by cluster
 p3 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
   geom_point(size = 3, alpha = 0.8) +
@@ -150,8 +158,10 @@ p4 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = Clusters)) +
   theme_classic() +
   scale_colour_manual(values = group_colours)
 
-# combine group plots into one figure
-p3 + p4 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
+# combine group plots into one figure and save (fig 2)
+fig_group <- p3 + p4 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
+fig_group
+ggsave("results/figures/pcoa_by_group.png", fig_group, width = 10, height = 4.5, dpi = 300)
 
 # selecting representative sequences from each group
 # turn JC69 distances into matrix
@@ -188,6 +198,3 @@ rownames(representative_sequences) <- paste0(representatives$sequence_id, "_grou
 # NOTE: sequences still have gaps -> need to remove in python 
 dir.create("results", showWarnings = FALSE)
 write.FASTA(representative_sequences, file = "results/representative_sequences.fasta")
-
-# save outlet by group table 
-write.csv(as.data.frame.matrix(outlet_cluster_table), "results/outlet_group_table.csv")

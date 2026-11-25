@@ -81,12 +81,14 @@ custom_colours <- c(
 tip_colours <- custom_colours[rooted_WAGtree$tip.label]
 tip_colours[is.na(tip_colours)] <- "black"
 
-# plot tree and support values
+# plot tree and support values and save (fig 3)
+png("results/figures/tree_WAG_rooted.png", width = 8, height = 7, units = "in", res = 300)
 plot(rooted_WAGtree, cex = 0.6, no.margin = TRUE, tip.color = tip_colours)
 nodelabels(text = support, col = "darkred", cex = 0.6, frame = "none", adj = c(1.1, -0.6))
 
 # add scale bar
 add.scale.bar()
+dev.off()
 
 
 
