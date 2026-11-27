@@ -52,6 +52,9 @@ pcoa_df$outlet <- sequence_info$outlet[match(pcoa_df$sequence_id, sequence_info$
 eig <- pcoa_result$eig
 variance <- 100 * eig / sum(eig[eig > 0])
 
+# variation explained by the 10 axes used for clustering
+sum(variance[1:10])
+
 # plot PCoA1 against PCoA2, coloured by outlet
 p1 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = outlet)) +
   geom_point(size = 3, alpha = 0.8) +
@@ -101,6 +104,9 @@ for (i in seq_along(k_values)) {
   sil <- silhouette(km_test$cluster, pcoa_dist)
   mean_silhouette[i] <- mean(sil[, "sil_width"])
 }
+
+# mean silhouette width for each k
+data.frame(k = k_values, mean_silhouette = round(mean_silhouette, 3))
 
 # plot the results
 plot(
