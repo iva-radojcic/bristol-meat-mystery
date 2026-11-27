@@ -4,7 +4,7 @@ from Bio.SeqRecord import SeqRecord
 import pandas as pd
 
 # load representative sequences from a FASTA file (aligned, with gaps)
-aligned_representatives = list(SeqIO.parse("results/representative_sequences.fasta", "fasta"))
+aligned_representatives = list(SeqIO.parse("results/groups/representative_sequences.fasta", "fasta"))
 
 # check all 5 groups are there - count the records in the list 
 print("Number of sequences:", len(aligned_representatives))
@@ -67,7 +67,7 @@ for record in representatives:
 candidate_orfs = pd.DataFrame(candidate_orfs)
 candidate_orfs = candidate_orfs.sort_values(["sequence_id", "length_aa"], ascending=[True, False])
 print("Number of candidate ORFs:", len(candidate_orfs))
-candidate_orfs.to_csv("results/candidate_orfs.csv", index=False)
+candidate_orfs.to_csv("results/orfs/candidate_orfs.csv", index=False)
 
 # bacterial start and stop codons (most common)
 start_codons = ["ATG", "GTG", "TTG"]
@@ -130,10 +130,10 @@ for record in representatives:
 # make a table of the selected ORFs and save as CSV
 selected_orfs = pd.DataFrame(selected_orfs) 
 print(selected_orfs)
-selected_orfs.to_csv("results/selected_orfs.csv", index=False)
+selected_orfs.to_csv("results/orfs/selected_orfs.csv", index=False)
 
 # save predicted proteins as FASTA for BLASTP
-SeqIO.write(predicted_proteins, "results/predicted_proteins.fasta", "fasta")
+SeqIO.write(predicted_proteins, "results/orfs/predicted_proteins.fasta", "fasta")
 
 # check each protein starts with M and has the expected length 
 for protein_record in predicted_proteins:

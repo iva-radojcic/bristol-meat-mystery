@@ -33,7 +33,7 @@ conda install -c conda-forge biopython=1.88 pandas=2.2.2
 - `data/raw/` - original FASTA files in eight outlet folders
 - `data/` - labelled, combined and aligned DNA sequences
 - `scripts/` - scripts 01 to 06, run in order
-- `results/` - script outputs, BLAST hit tables (`blast/`), protein alignments (`alignment/`) and figures (`figures/`)
+- `results/` - script outputs: sequence groups (`groups/`), ORFs and predicted proteins (`orfs/`), BLAST hit tables and reference proteins (`blast/`), protein alignments (`alignment/`) and figures (`figures/`)
 
 ## Running the analysis
 
@@ -73,8 +73,8 @@ Rscript scripts/03_identify_sequence_groups.R
 This script calculates JC69 distances between the aligned sequences (gap sites removed) and runs a PCoA with 10 axes. It then clusters the PCoA coordinates with k-means for k = 2 to 10 (`nstart = 25`, `set.seed(711)`) and chooses the number of groups by mean silhouette width, calculated from Euclidean distances between the coordinates. Each group is represented by its medoid: the sequence with the smallest total JC69 distance to the rest of its group.
 
 Outputs:
-- `results/outlet_group_table.csv`: number of sequences from each outlet in each group, with totals
-- `results/representative_sequences.fasta`: one representative sequence per group (still aligned) named `ID_groupN` (e.g. `outlet_02_seq077_group1`). Script 06 uses these names to colour the tree tips.
+- `results/groups/outlet_group_table.csv`: number of sequences from each outlet in each group, with totals
+- `results/groups/representative_sequences.fasta`: one representative sequence per group (still aligned) named `ID_groupN` (e.g. `outlet_02_seq077_group1`). Script 06 uses these names to colour the tree tips.
 - `results/figures/pcoa_by_outlet.png` and `results/figures/pcoa_by_group.png`: PCoA plots coloured by outlet and by group
 
 ### 4. ORF prediction and translation
@@ -86,9 +86,9 @@ python scripts/04_predict_orfs.py
 This script first removes the alignment gaps from the representatives and checks that each one matches its original sequence and has no ambiguous bases. Then, it translates all six reading frames using the bacterial genetic code (NCBI table 11) and keeps every fragment of at least 50 amino acids without an internal stop codon as a candidate ORF. The longest candidate is checked for a start (ATG, GTG, TTG) and stop (TAA, TAG, TGA) codon, then translated with `cds=True` so that GTG and TTG starts are read as methionine.
 
 Outputs:
-- `results/candidate_orfs.csv`: all candidate ORFs, with strand, frame, length and percentage of the sequence covered
-- `results/selected_orfs.csv`: selected ORF per representative, with strand, frame, length, percentage of the sequence covered, start and stop codons, and the length and percentage of the next-longest candidate
-- `results/predicted_proteins.fasta`: translated proteins used as BLASTP queries
+- `results/orfs/candidate_orfs.csv`: all candidate ORFs, with strand, frame, length and percentage of the sequence covered
+- `results/orfs/selected_orfs.csv`: selected ORF per representative, with strand, frame, length, percentage of the sequence covered, start and stop codons, and the length and percentage of the next-longest candidate
+- `results/orfs/predicted_proteins.fasta`: translated proteins used as BLASTP queries
 
 ### 5. BLASTP, references and outgroup (manual, 14 Nov 2026)
 
@@ -96,14 +96,14 @@ This step is done on the NCBI website. NCBI databases are updated regularly, so 
 
 **How the references were chosen**
 
-1. Run [BLASTP](https://blast.ncbi.nlm.nih.gov) with `results/predicted_proteins.fasta` against Swiss-Prot and non-redundant protein sequences (nr), with max target sequences set to 5000 and everything else left at default. Save each result to `results/blast/` (Download All -> Hit Table (csv)).
+1. Run [BLASTP](https://blast.ncbi.nlm.nih.gov) with `results/orfs/predicted_proteins.fasta` against Swiss-Prot and non-redundant protein sequences (nr), with max target sequences set to 5000 and everything else left at default. Save each result to `results/blast/` (Download All -> Hit Table (csv)).
 2. To find the outgroup, repeat the Swiss-Prot search with *Escherichia coli* (taxid:562) in the Organism box.
 3. For the group 1 top nr hit (WP_000918667.1), save the Identical Proteins list as `results/blast/WP_000918667.1_identical_proteins.tsv` and count the species with `cut -f 9 <file> | sort | uniq -c | sort -rn`.
 4. Choose four references per group from the hits ranked by bit score: the top hit of the assigned species, the top other named species, a lower-identity species of the same genus, and the top named species outside the genus. Each reference needs E = 0.0, at least 95% query coverage, a full-length RpoB annotation and a named species, with Swiss-Prot or RefSeq records preferred. The Organism filter makes these easier to find. The outgroup is *E. coli* Q0TA78.1.
 
 **Downloading the sequences used**
 
-Open the link below on NCBI Protein, select all 21 sequences and download them in GenPept format (Send to -> File). Save the file as `results/reference_proteins_raw.gp`.
+Open the link below on NCBI Protein, select all 21 sequences and download them in GenPept format (Send to -> File). Save the file as `results/blast/reference_proteins_raw.gp`.
 
 ```
 https://www.ncbi.nlm.nih.gov/protein/A6QEJ4.1,WP_031787941.1,B9DKV0.1,B9E8Q5.1,WP_058011659.1,WP_462921502.1,WP_260210480.1,Q03PU9.1,WP_114328543.1,WP_193116781.1,WP_347040593.1,WP_058235310.1,WP_012751038.1,WP_184169854.1,WP_260060508.1,WP_345360685.1,WP_013582405.1,WP_251868742.1,A1A317.2,WP_415694640.1,Q0TA78.1
@@ -117,10 +117,10 @@ python scripts/05_prepare_alignment_input.py
 
 This script combines the predicted proteins, references and outgroup into one FASTA file and renames each reference as `Genus_species_accession` using its GenPept record.
 
-Then align and trim `results/alignment_input.fasta` on Phylogeny.fr in A la carte mode (MAFFT, ClipKIT smart-gap, BioNJ, default settings) and save the outputs to `results/alignment/`.
+Then align and trim `results/alignment/alignment_input.fasta` on Phylogeny.fr in A la carte mode (MAFFT, ClipKIT smart-gap, BioNJ, default settings) and save the outputs to `results/alignment/`.
 
 Outputs:
-- `results/alignment_input.fasta`: 26 protein sequences for alignment
+- `results/alignment/alignment_input.fasta`: 26 protein sequences for alignment
 - `results/alignment/alignment_clean.aln`: trimmed alignment used for the tree
 
 ### 7. Phylogeny
@@ -145,7 +145,7 @@ The figures and tables in the report come from these files:
 | Figure 1 | `results/figures/pcoa_by_outlet.png` | `03_identify_sequence_groups.R` |
 | Figure 2 | `results/figures/pcoa_by_group.png` | `03_identify_sequence_groups.R` |
 | Figure 3 | `results/figures/tree_WAG_rooted.png` | `06_estimating_phylogenetic_tree.R` |
-| Table 1 | `results/outlet_group_table.csv` | `03_identify_sequence_groups.R` |
+| Table 1 | `results/groups/outlet_group_table.csv` | `03_identify_sequence_groups.R` |
 | Table 2 | `results/blast/` hit tables | BLASTP (step 5) |
 
 ## Reflection: rationale for tools and methods

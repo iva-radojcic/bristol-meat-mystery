@@ -76,8 +76,9 @@ p2 <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, colour = outlet)) +
   theme_classic() +
   scale_colour_manual(values = outlet_colours)
 
-# make the figures folder
+# make the output folders
 dir.create("results/figures", recursive = TRUE, showWarnings = FALSE)
+dir.create("results/groups", recursive = TRUE, showWarnings = FALSE)
 
 # combine outlet plots into one figure and save (fig 1)
 fig_outlet <- p1 + p2 + plot_layout(guides = "collect") + plot_annotation(tag_levels = "a")
@@ -132,7 +133,7 @@ outlet_cluster_table <- addmargins(table(pcoa_df$outlet, pcoa_df$Clusters))
 outlet_cluster_table
 
 # save the table as a CSV (table 1)
-write.csv(as.data.frame.matrix(outlet_cluster_table), "results/outlet_group_table.csv")
+write.csv(as.data.frame.matrix(outlet_cluster_table), "results/groups/outlet_group_table.csv")
 
 # plot PCoA1 against PCoA2, coloured by cluster
 p3 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
@@ -194,7 +195,6 @@ representative_sequences <- aligned_sequences[representatives$sequence_id, ]
 # rename sequences as ID_groupN 
 rownames(representative_sequences) <- paste0(representatives$sequence_id, "_group", representatives$group)
 
-# make a "results" directory and add representative sequences as a FASTA file 
+# save representative sequences as a FASTA file 
 # NOTE: sequences still have gaps -> need to remove in python 
-dir.create("results", showWarnings = FALSE)
-write.FASTA(representative_sequences, file = "results/representative_sequences.fasta")
+write.FASTA(representative_sequences, file = "results/groups/representative_sequences.fasta")

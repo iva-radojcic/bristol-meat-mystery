@@ -3,10 +3,10 @@
 from Bio import SeqIO
 
 # load 5 predicted proteins (translated ORFs) 
-records = list(SeqIO.parse("results/predicted_proteins.fasta", "fasta"))
+records = list(SeqIO.parse("results/orfs/predicted_proteins.fasta", "fasta"))
 
 # load references, rename in the format organism_accession, add to list
-for record in SeqIO.parse("results/reference_proteins_raw.gp", "genbank"):
+for record in SeqIO.parse("results/blast/reference_proteins_raw.gp", "genbank"):
     species = record.annotations["organism"].split()
     record.id = species[0] + "_" + species[1] + "_" + record.id
     records.append(record)
@@ -19,4 +19,4 @@ for record in records:
 print("Total:", len(records))
 
 # save as FASTA as input for alignment 
-SeqIO.write(records, "results/alignment_input.fasta", "fasta")
+SeqIO.write(records, "results/alignment/alignment_input.fasta", "fasta")
