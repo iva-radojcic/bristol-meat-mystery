@@ -49,12 +49,12 @@ Most of the pipeline is scripted. Steps 2, 5 and 6 use web tools, so they are wr
 ### 1. Data preparation
 
 ```sh
-mkdir -p data/labelled
+mkdir -p data/labelled results/orfs results/blast results/alignment
 bash scripts/01_label_sequences.sh
 bash scripts/02_combine_fasta.sh
 ```
 
-These scripts add the outlet name to each FASTA header (so `>seq013` becomes `>outlet_01_seq013`) and combine all the files into one. Script 02 prints the number of sequences, which should be 100, and the first 10 headers so you can check the outlet names were added.
+The first command makes all the folders the pipeline needs. The scripts then add the outlet name to each FASTA header (so `>seq013` becomes `>outlet_01_seq013`) and combine all the files into one. Script 02 prints the number of sequences, which should be 100, and the first 10 headers so you can check the outlet names were added. 
 
 Outputs:
 - `data/labelled/`: copies of the FASTA files with outlet names in the headers
@@ -62,7 +62,7 @@ Outputs:
 
 ### 2. DNA alignment (manual)
 
-Upload `data/all_sequences.fasta` to [Phylogeny.fr](http://www.phylogeny.fr) in One Click mode with default settings. From the results, download the MAFFT alignment as `data/all_sequences_aligned.fasta` and the log as `data/mafft.log`.
+Upload `data/all_sequences.fasta` to [Phylogeny.fr](http://www.phylogeny.fr) in One Click mode with default settings. From the results, download the MAFFT alignment as `data/all_sequences_aligned.fasta` and the log as `data/mafft.log`. Only the untrimmed MAFFT alignment was used, not the rest of the One Click output.
 
 ### 3. Sequence groups and representatives
 
@@ -117,7 +117,7 @@ python scripts/05_prepare_alignment_input.py
 
 This script combines the predicted proteins, references and outgroup into one FASTA file and renames each reference as `Genus_species_accession` using its GenPept record.
 
-Then align and trim `results/alignment/alignment_input.fasta` on Phylogeny.fr in A la carte mode (MAFFT, ClipKIT smart-gap, BioNJ, default settings) and save the outputs to `results/alignment/`.
+Then align and trim `results/alignment/alignment_input.fasta` on Phylogeny.fr in A la carte mode (MAFFT, ClipKIT smart-gap, BioNJ, default settings) and save the outputs to `results/alignment/`. The BioNJ tree from this run was only used as a quick check, and the final tree was built in R (step 7). 
 
 Outputs:
 - `results/alignment/alignment_input.fasta`: 26 protein sequences for alignment
@@ -146,7 +146,9 @@ The figures and tables in the report come from these files:
 | Figure 2 | `results/figures/pcoa_by_group.png` | `03_identify_sequence_groups.R` |
 | Figure 3 | `results/figures/tree_WAG_rooted.png` | `06_estimating_phylogenetic_tree.R` |
 | Table 1 | `results/groups/outlet_group_table.csv` | `03_identify_sequence_groups.R` |
-| Table 2 | `results/blast/` hit tables | BLASTP (step 5) |
+| Table 2 | BLASTP hit tables in `results/blast/` | BLASTP (step 5) |
+
+The hit tables only list accessions, so the species names in Table 2 come from each accession's NCBI Protein record.
 
 ## Reflection: rationale for tools and methods
 
