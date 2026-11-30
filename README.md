@@ -25,13 +25,14 @@ remotes::install_github("evo-palaeo/treesurgeon")
 And the Python packages:
 
 ```sh
-conda install -c conda-forge biopython=1.88 pandas=2.2.2
+pip install biopython==1.88 pandas==2.2.2
 ```
 
 ## Project structure
 
 - `data/raw/` - original FASTA files in eight outlet folders
-- `data/` - labelled, combined and aligned DNA sequences
+- `data/labelled/` - copies with outlet names added to the headers
+- `data/` - combined and aligned DNA sequences, and the MAFFT log
 - `scripts/` - scripts 01 to 06, run in order
 - `results/` - script outputs: sequence groups (`groups/`), ORFs and predicted proteins (`orfs/`), BLAST hit tables and reference proteins (`blast/`), protein alignments (`alignment/`) and figures (`figures/`)
 
@@ -166,13 +167,14 @@ The hit tables only list accessions, so the species names in Table 2 come from e
 
 - **Two BLAST databases:** Swiss-Prot annotations are manually curated (UniProt Consortium, 2025), so I used it to identify the protein. For taxonomic assignment and choosing references I used nr, which covers far more species (Sayers et al., 2025). A 100% match to a MULTISPECIES record means the same sequence is found in several species, so I used the Identical Protein Groups report to check which species also carry the group 1 protein, the potential pathogen.
 
-- **References and outgroup:** Rather than taking the four closest hits, I picked references at decreasing identity so the tree could test both the species and the genus assignment. *E. coli* (kingdom Pseudomonadati) was chosen as the outgroup because it lies outside the kingdom Bacillati, which contains both ingroup phyla. Closer outgroups root trees more reliably, but it is not always clear which lineages are an ingroup's closest relatives (Graham et al., 2002). For this reason I didn't use other Bacillati phyla, as their branching order relative to the ingroups is uncertain, and used *E. coli* despite its longer branch.
+- **References and outgroup:** Rather than taking the four closest hits, I picked references at decreasing identity so the tree could test both the species and the genus assignment. *E. coli* (kingdom Pseudomonadati) was chosen as the outgroup because it lies outside the kingdom Bacillati, which contains both ingroup phyla (Göker & Oren, 2024). Closer outgroups root trees more reliably, but it is not always clear which lineages are an ingroup's closest relatives (Graham et al., 2002). For this reason I didn't use other Bacillati phyla, as their branching order relative to the ingroups is uncertain, and used *E. coli* despite its longer branch.
 
 - **Trimming and tree:** ClipKIT smart-gap mode removed columns that were mostly gaps (mainly *E. coli* insertions) while keeping the variable columns that separate closely related species. Neighbour-joining builds a tree from pairwise distances without modelling sequence evolution, so I only used it as a starting tree, and the final tree was estimated by maximum likelihood under the AIC-selected model (Schliep, 2011). I considered bootstrap values of 0.70 or above as well supported (Hillis & Bull, 1993).
 
 - **Fixed seeds:** Both random steps use a fixed seed: `set.seed(711)` for k-means and `set.seed(2311)` for the bootstrap.
 
 ## References
+- Göker, M. & Oren, A. (2024) Valid publication of names of two domains and seven kingdoms of prokaryotes. *International Journal of Systematic and Evolutionary Microbiology* 74, 006242. https://doi.org/10.1099/ijsem.0.006242
 - Graham, S.W., Olmstead, R.G. & Barrett, S.C.H. (2002) Rooting phylogenetic trees with distant outgroups: a case study from the commelinoid monocots. *Molecular Biology and Evolution* 19, 1769–1781. https://doi.org/10.1093/oxfordjournals.molbev.a003999
 - Hecht, A. et al. (2017) Measurements of translation initiation from all 64 codons in *E. coli*. *Nucleic Acids Research* 45, 3615–3626. https://doi.org/10.1093/nar/gkx070
 - Hillis, D.M. & Bull, J.J. (1993) An empirical test of bootstrapping as a method for assessing confidence in phylogenetic analysis. *Systematic Biology* 42, 182–192. https://doi.org/10.1093/sysbio/42.2.182
